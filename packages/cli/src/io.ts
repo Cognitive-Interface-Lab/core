@@ -1,22 +1,11 @@
 import { spawn } from "node:child_process";
 import { homedir } from "node:os";
-import { posix, win32 } from "node:path";
 import { createInterface, type Interface } from "node:readline";
-import { CoreError } from "@core/contracts";
-import { openSecretStore, type SecretStore } from "@core/credentials";
+import { credentialStoreMode, defaultConfigDir, openSecretStore, type SecretStore } from "@core/credentials";
 import { serveLocal } from "@core/server/node";
 import type { Io } from "./run.js";
 
 type Env = Record<string, string | undefined>;
-
-/** `$CORE_CONFIG_DIR`, else `$XDG_CONFIG_HOME/core`, else `%APPDATA%\core` on Windows, else `~/.config/core`. */
-export function defaultConfigDir(env: Env, platform: NodeJS.Platform, home: string): string {
-  const path = platform === "win32" ? win32 : posix;
-  if (env["CORE_CONFIG_DIR"]) return env["CORE_CONFIG_DIR"];
-  if (env["XDG_CONFIG_HOME"]) return path.join(env["XDG_CONFIG_HOME"], "core");
-  if (platform === "win32" && env["APPDATA"]) return path.join(env["APPDATA"], "core");
-  return path.join(home, ".config", "core");
-}
 
 export function createNodeIo(): Io {
   const env: Env = process.env;
@@ -164,10 +153,4 @@ function openerFor(platform: NodeJS.Platform, url: string): [string, string[]] {
   if (platform === "darwin") return ["open", [url]];
   if (platform === "win32") return ["cmd", ["/c", "start", "", url.replace(/&/g, "^&")]];
   return ["xdg-open", [url]];
-}
-
-function credentialStoreMode(value: string | undefined): "auto" | "keychain" | "file" {
-  if (value === undefined || value === "") return "auto";
-  if (value === "auto" || value === "keychain" || value === "file") return value;
-  throw new CoreError("bad_request", "CORE_CREDENTIAL_STORE must be auto, keychain or file");
 }
