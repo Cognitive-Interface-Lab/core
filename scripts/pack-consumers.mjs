@@ -17,6 +17,7 @@ const PACKAGES_DIR = path.join(ROOT, "packages");
 const CONSUMERS = [
   "@core/contracts",
   "@core/models",
+  "@core/credentials",
   "@core/tools",
   "@core/graph",
   "@core/graph-postgres",
@@ -29,6 +30,7 @@ const IMPORTS = [...CONSUMERS, "@core/server/node"];
 const TYPE_PROBES = {
   "@core/contracts": "CoreError",
   "@core/models": "MockProvider",
+  "@core/credentials": "PersistentCredentialStore",
   "@core/tools": "defineTool",
   "@core/graph": "ProcessGraph",
   "@core/graph-postgres": "graphEvents",
